@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AAS & Peptide Dictionary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05060a;
+      --bg-card: #111827;
+      --bg-accent: #0f172a;
+      --border-subtle: #1f2937;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56,189,248,0.12);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --danger-soft: rgba(248, 113, 113, 0.2);
+      --pill-bg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.2), transparent 55%);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 540px;
+    }
+
+    .search-card {
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 60%),
+                  radial-gradient(circle at bottom right, rgba(79,70,229,0.12), transparent 70%),
+                  var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.3);
+      padding: 16px 16px 12px;
+      box-shadow:
+        0 24px 80px rgba(15,23,42,0.9),
+        0 0 0 1px rgba(15,23,42,0.5);
+    }
+
+    .search-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      flex: 1 1 220px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 10px 10px 28px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.95);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: rgba(148,163,184,0.6);
+    }
+
+    .search-input:focus {
+      border-color: rgba(56,189,248,0.9);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.7), 0 0 0 6px rgba(56,189,248,0.15);
+      background: rgba(15,23,42,1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: rgba(148,163,184,0.8);
+    }
+
+    .hint-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.3);
+      background: rgba(15,23,42,0.95);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: rgba(56,189,248,0.9);
+      background: rgba(15,23,42,1);
+      color: var(--text-main);
+    }
+
+    .results-card {
+      background: radial-gradient(circle at top, rgba(15,118,110,0.16), transparent 55%),
+                  var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid rgba(75,85,99,0.85);
+      padding: 18px 18px 16px;
+      box-shadow: 0 24px 80px rgba(15,23,42,0.95);
+      min-height: 120px;
+    }
+
+    .placeholder-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .compound-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(55,65,81,0.9);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .compound-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .compound-class {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.85);
+    }
+
+    .tag-danger {
+      border-color: rgba(248,113,113,0.7);
+      color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .section {
+      border-radius: 12px;
+      background: linear-gradient(to bottom right, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+      border: 1px solid rgba(31,41,55,0.9);
+      padding: 10px 12px 8px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(148,163,184,0.95);
+      margin-bottom: 4px;
+    }
+
+    .section-body {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .section-body strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .two-col-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .two-col-item {
+      flex: 1 1 120px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 6px 8px;
+      font-size: 0.83rem;
+    }
+
+    .two-col-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(148,163,184,0.9);
+      margin-bottom: 1px;
+    }
+
+    .two-col-value {
+      color: var(--text-main);
+    }
+
+    .footnote {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px dashed rgba(55,65,81,0.9);
+      padding-top: 6px;
+    }
+
+    .footnote strong {
+      color: #e5e7eb;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <div>
+        <div class="title">
+          AAS &amp; Peptide Dictionary
+          <span class="title-pill">Reference only · Non‑medical</span>
+        </div>
+        <div class="subtitle">
+          Type a compound (e.g., "Testosterone Cyp", "BPC‑157", "Semaglutide") to see routes, PK, clinical dosing, community ranges, cycle lengths, and side‑effect profiles.
+        </div>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <div class="search-label-row">
+        <div>Search compound</div>
+        <div>38 entries loaded</div>
+      </div>
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" class="search-input" placeholder="Start typing a compound name…" autocomplete="off">
+        </div>
+      </div>
+      <div class="hint-pills" id="hintPills">
+        <!-- Filled from JS -->
+      </div>
+    </div>
+
+    <div class="results-card" id="resultsCard">
+      <div class="placeholder-text">
+        No compound selected yet. Type a name above or click a pill to see an entry.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DRUGS = [
+      {
+        id: "testosterone_cypionate",
+        aliases: ["testosterone cypionate", "test cyp", "test c", "cypionate"],
+        name: "Testosterone Cypionate",
+        class: "Injectable androgen/anabolic steroid (testosterone ester)",
+        mechanism: "Pro‑drug of testosterone; after IM or SubQ injection the cypionate ester is cleaved, releasing testosterone that activates androgen receptors.",
+        legit_uses: "Male hypogonadism / TRT.",
+        route_primary: "IM",
+        route_other: "Also SubQ; not oral.",
+        half_life: "≈8 days (IM).",
+        time_to_steady_state: "≈32–45 days (~4–5 half‑lives); clinically 6–8 weeks.",
+        clinical_dose_typical: "≈75–200 mg/week, split 1–3× weekly IM or SubQ.",
+        clinical_dose_extended: "FDA label ≈50–400 mg IM every 2–4 weeks.",
+        clinical_duration: "Long‑term / indefinite with monitoring.",
+        community_dose_common: "TRT‑style: ≈100–200 mg/week long term. Cycles: ≈300–600 mg/week for 8–16 weeks, split 2–3×/week.",
+        community_dose_full_range: "≈80–120 mg/week (low end) up to ≈750–1000+ mg/week in high‑risk blasts.",
+        community_length_common: "Blasts ≈8–16 weeks; cruises months to years at ≈100–200 mg/week.",
+        side_effects_common: "Acne, oily skin, increased libido, gynecomastia, fluid retention, erythrocytosis, androgenic hair loss.",
+        side_effects_serious: "CV events, hypertension, dyslipidemia, thrombosis, cardiomyopathy, infertility, testicular atrophy, mood changes, sleep apnea exacerbation.",
+        monitoring: "Hematocrit, trough testosterone, estradiol, PSA, lipids, LFTs, BP, CV/sleep apnea screening."
+      },
+      {
+        id: "testosterone_sustanon",
+        aliases: ["testosterone sustanon", "sust", "sustanon", "test sust"],
+        name: "Testosterone Sustanon",
+        class: "Injectable androgen/anabolic steroid (blend of 4 testosterone esters)",
+        mechanism: "Blend of propionate, phenylpropionate, isocaproate, and decanoate esters; multi‑phase release providing rapid onset and sustained testosterone levels.",
+        legit_uses: "Male hypogonadism / TRT (mainly in Europe and some international markets).",
+        route_primary: "IM",
+        route_other: "Rarely SubQ; not oral.",
+        half_life: "Mixed kinetics: shortest ester ≈1–2 days, longest ≈15 days; effective half‑life ≈7–8 days.",
+        time_to_steady_state: "≈4–6 weeks for practical stabilization.",
+        clinical_dose_typical: "≈250 mg IM every 2–3 weeks in TRT protocols.",
+        clinical_dose_extended: "Label typically 250 mg every 2–4 weeks, adjusted per response.",
+        clinical_duration: "Long‑term / indefinite with monitoring.",
+        community_dose_common: "Cycles: ≈250–750 mg/week for 10–12 weeks, often split 2×/week.",
+        community_dose_full_range: "≈250 mg/week (conservative) up to ≈1000+ mg/week in aggressive blasts.",
+        community_length_common: "Cycles ≈8–12 weeks; some users cruise at ≈250 mg every 10–14 days.",
+        side_effects_common: "Acne, oily skin, increased libido, gynecomastia, fluid retention, erythrocytosis, hair loss.",
+        side_effects_serious: "CV events, hypertension, dyslipidemia, thrombosis, HPG suppression, infertility, mood changes.",
+        monitoring: "Hematocrit, testosterone, estradiol, PSA, lipids, LFTs, BP."
+      },
+      {
+        id: "nandrolone_decanoate",
+        aliases: ["nandrolone decanoate", "deca", "deca durabolin"],
+        name: "Nandrolone Decanoate (Deca)",
+        class: "Injectable 19‑nortestosterone derivative AAS",
+        mechanism: "Binds androgen receptors with lower androgenic activity vs testosterone; higher anabolic index; decanoate ester provides long duration.",
+        legit_uses: "Anemia of chronic kidney disease, osteoporosis, cachexia (off‑label).",
+        route_primary: "IM",
+        route_other: "Not typically SubQ; not oral.",
+        half_life: "≈15 days (IM decanoate ester).",
+        time_to_steady_state: "≈6–8 weeks (~4–5 half‑lives).",
+        clinical_dose_typical: "≈50–100 mg IM every 3–4 weeks for anemia/cachexia indications.",
+        clinical_dose_extended: "Clinical range ≈50–200 mg every 2–4 weeks.",
+        clinical_duration: "Months to years in chronic conditions with monitoring.",
+        community_dose_common: "Cycles: ≈200–600 mg/week for 10–16 weeks, often stacked with testosterone.",
+        community_dose_full_range: "≈100 mg/week (low/cruise) up to ≈800+ mg/week in high‑dose blasts.",
+        community_length_common: "Cycles ≈10–16 weeks; longer esters mean lingering metabolites for months.",
+        side_effects_common: "Progestin‑related gynecomastia, water retention, decreased libido ('deca dick' due to 5α‑reductase to DHN), mild androgenic effects.",
+        side_effects_serious: "CV risk, dyslipidemia, HPG suppression (recovery can be prolonged), possible neuropsychiatric effects, hepatotoxicity if stacked with orals.",
+        monitoring: "Hematocrit, lipids, LFTs, testosterone, prolactin (if gyno), BP, renal function."
+      },
+      {
+        id: "nandrolone_phenylpropionate",
+        aliases: ["nandrolone phenylpropionate", "npp"],
+        name: "Nandrolone Phenylpropionate (NPP)",
+        class: "Injectable 19‑nortestosterone derivative AAS",
+        mechanism: "Same as Deca but phenylpropionate ester gives shorter half‑life; faster onset and offset.",
+        legit_uses: "Similar to Deca: anemia, cachexia (rare in modern clinical use).",
+        route_primary: "IM",
+        route_other: "Not typically SubQ; not oral.",
+        half_life: "≈4–5 days (IM).",
+        time_to_steady_state: "≈2–3 weeks.",
+        clinical_dose_typical: "≈50–100 mg IM every 5–7 days when used.",
+        clinical_dose_extended: "Clinical literature limited; similar mg range to Deca but more frequent.",
+        clinical_duration: "Variable; typically shorter courses or ongoing for chronic wasting.",
+        community_dose_common: "Cycles: ≈300–500 mg/week split EOD or 3×/week for 8–12 weeks.",
+        community_dose_full_range: "≈200 mg/week (low) up to ≈700+ mg/week in high‑dose blasts.",
+        community_length_common: "Cycles ≈8–12 weeks; shorter ester clears faster than Deca.",
+        side_effects_common: "Progestin‑related gynecomastia, water retention, decreased libido, mild androgenic effects.",
+        side_effects_serious: "CV risk, dyslipidemia, HPG suppression, possible mood changes, hepatotoxicity if stacked with orals.",
+        monitoring: "Hematocrit, lipids, LFTs, testosterone, prolactin, BP, renal function."
+      },
+      {
+        id: "dhb",
+        aliases: ["dhb", "1-testosterone cypionate", "dihydroboldenone"],
+        name: "DHB (1‑Testosterone Cypionate)",
+        class: "Injectable synthetic AAS (1‑testosterone, dihydroboldenone)",
+        mechanism: "5α‑reduced derivative of boldenone; potent androgen receptor agonist; cannot aromatize (no estrogen conversion).",
+        legit_uses: "None approved; underground/research compound.",
+        route_primary: "IM",
+        route_other: "Rarely SubQ due to injection pain; not oral.",
+        half_life: "≈8–10 days (cypionate ester, estimated).",
+        time_to_steady_state: "≈4–6 weeks.",
+        clinical_dose_typical: "No clinical data; not medically approved.",
+        clinical_dose_extended: "N/A.",
+        clinical_duration: "N/A.",
+        community_dose_common: "Cycles: ≈200–400 mg/week for 8–12 weeks; often causes significant injection site pain.",
+        community_dose_full_range: "≈100 mg/week (low) up to ≈600+ mg/week (rarely, due to pain and pip).",
+        community_length_common: "Cycles ≈8–12 weeks; many discontinue early due to pain.",
+        side_effects_common: "Severe post‑injection pain (PIP), androgenic effects (acne, hair loss), no estrogenic sides (dry gains), possible joint discomfort.",
+        side_effects_serious: "CV risk, dyslipidemia, HPG suppression, potential nephrotoxicity, hepatotoxicity if combined with orals; limited human safety data.",
+        monitoring: "Lipids, LFTs, BP, renal function, hematocrit; monitor injection sites for abscess/infection."
+      },
+      {
+        id: "stanozolol",
+        aliases: ["stanozolol", "winstrol", "winny"],
+        name: "Stanozolol (Winstrol)",
+        class: "Oral (primarily) and injectable 17α‑alkylated AAS",
+        mechanism: "Synthetic DHT derivative; anabolic effects without aromatization; modulates SHBG and lipid metabolism.",
+        legit_uses: "Hereditary angioedema (limited approval); historically used for anemia and tissue wasting.",
+        route_primary: "Oral",
+        route_other: "Also available as aqueous IM suspension (painful, less common); oral is standard.",
+        half_life: "≈8–9 hours (oral); ≈24 hours (aqueous injection).",
+        time_to_steady_state: "≈2–3 days (oral).",
+        clinical_dose_typical: "≈2 mg PO 2–3×/day for angioedema (6 mg/day).",
+        clinical_dose_extended: "Clinical range ≈2–6 mg/day in divided doses.",
+        clinical_duration: "Chronic for angioedema; short courses for wasting in past use.",
+        community_dose_common: "Oral: ≈25–50 mg/day for 6–8 weeks, often in cutting cycles; injectable: ≈50 mg EOD if used.",
+        community_dose_full_range: "≈10 mg/day (low/female) up to ≈100 mg/day (high‑risk male cycles).",
+        community_length_common: "Cycles ≈6–8 weeks; longer use increases hepatotoxicity risk.",
+        side_effects_common: "Liver enzyme elevation (17α‑alkylated), severe lipid changes (low HDL), joint pain (dry compound), androgenic effects (acne, hair loss).",
+        side_effects_serious: "Hepatotoxicity (cholestasis, peliosis hepatis), severe dyslipidemia, CV events, tendon rupture risk, virilization in women.",
+        monitoring: "LFTs (critical), lipid panel, BP, hematocrit; discontinue if significant enzyme elevation."
+      },
+      {
+        id: "oxandrolone",
+        aliases: ["oxandrolone", "anavar", "var"],
+        name: "Oxandrolone (Anavar)",
+        class: "Oral 17α‑alkylated AAS (DHT derivative)",
+        mechanism: "Synthetic DHT derivative; anabolic with minimal androgenic activity; does not aromatize.",
+        legit_uses: "Muscle wasting (HIV, chronic illness), weight regain post‑surgery/trauma, Turner syndrome (off‑label).",
+        route_primary: "Oral",
+        route_other: "Not injectable; oral only.",
+        half_life: "≈9–10 hours.",
+        time_to_steady_state: "≈2–3 days.",
+        clinical_dose_typical: "≈2.5–20 mg/day PO depending on indication and patient weight.",
+        clinical_dose_extended: "Clinical trials up to ≈20 mg/day; lower doses in children/women.",
+        clinical_duration: "Weeks to months depending on indication; chronic in some wasting conditions.",
+        community_dose_common: "Male cycles: ≈40–80 mg/day for 6–8 weeks; female cycles: ≈5–20 mg/day for 6–8 weeks.",
+        community_dose_full_range: "≈5 mg/day (female low) up to ≈100+ mg/day (high‑risk male cycles).",
+        community_length_common: "Cycles ≈6–8 weeks; popular for cutting due to low water retention.",
+        side_effects_common: "Mild liver enzyme elevation (less hepatotoxic than most orals), lipid changes (HDL reduction), mild androgenic effects.",
+        side_effects_serious: "Hepatotoxicity (rare but possible), dyslipidemia, HPG suppression, CV risk, virilization in women at higher doses.",
+        monitoring: "LFTs, lipid panel, BP, hematocrit; generally considered one of the 'milder' oral AAS."
+      },
+      {
+        id: "turinabol",
+        aliases: ["turinabol", "tbol", "oral turinabol"],
+        name: "Turinabol (Tbol)",
+        class: "Oral 17α‑alkylated AAS (chlorinated methandienone derivative)",
+        mechanism: "Synthetic testosterone derivative with 4‑chloro substitution; anabolic with reduced androgenic and no estrogenic activity.",
+        legit_uses: "None currently approved (historically East German doping programs); underground use only.",
+        route_primary: "Oral",
+        route_other: "Not injectable; oral only.",
+        half_life: "≈16 hours.",
+        time_to_steady_state: "≈3–4 days.",
+        clinical_dose_typical: "No modern clinical data; historical East German protocols ≈5–20 mg/day.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "N/A.",
+        community_dose_common: "≈30–60 mg/day for 6–8 weeks, often in lean mass or recomp cycles.",
+        community_dose_full_range: "≈20 mg/day (low) up to ≈100 mg/day (high‑risk).",
+        community_length_common: "Cycles ≈6–8 weeks; longer use increases liver stress.",
+        side_effects_common: "Liver enzyme elevation (17α‑alkylated), lipid changes, mild androgenic effects (less than Dbol), no estrogenic sides (dry gains).",
+        side_effects_serious: "Hepatotoxicity, dyslipidemia, HPG suppression, CV risk; less data than other AAS.",
+        monitoring: "LFTs, lipid panel, BP, hematocrit."
+      },
+      {
+        id: "superdrol",
+        aliases: ["superdrol", "sdrol", "methyldrostanolone"],
+        name: "Superdrol (Methyldrostanolone)",
+        class: "Oral 17α‑alkylated AAS (methylated masteron derivative)",
+        mechanism: "Synthetic DHT derivative with 17α‑methyl group; highly anabolic, no aromatization.",
+        legit_uses: "None approved; sold as 'prohormone' supplement until banned; underground compound.",
+        route_primary: "Oral",
+        route_other: "Not injectable; oral only.",
+        half_life: "≈8–12 hours.",
+        time_to_steady_state: "≈2–3 days.",
+        clinical_dose_typical: "No clinical data; not medically approved.",
+        clinical_dose_extended: "N/A.",
+        clinical_duration: "N/A.",
+        community_dose_common: "≈10–30 mg/day for 3–4 weeks (short cycles due to severe hepatotoxicity).",
+        community_dose_full_range: "≈5 mg/day (conservative) up to ≈40+ mg/day (very high‑risk).",
+        community_length_common: "Cycles ≈3–4 weeks max; one of the most hepatotoxic oral AAS.",
+        side_effects_common: "Severe liver enzyme elevation, extreme lipid disruption, lethargy, loss of appetite, back/shin pumps, androgenic effects.",
+        side_effects_serious: "Acute hepatotoxicity (cholestasis, jaundice), severe dyslipidemia, hypertension, CV events, renal stress; many users report feeling unwell even at low doses.",
+        monitoring: "LFTs (critical; monitor weekly), lipid panel, BP, renal function; discontinue immediately if significant liver enzyme rise."
+      },
+      {
+        id: "methandrostenolone",
+        aliases: ["methandrostenolone", "dianabol", "dbol"],
+        name: "Methandrostenolone (Dianabol)",
+        class: "Oral 17α‑alkylated AAS (testosterone derivative)",
+        mechanism: "Synthetic testosterone with 17α‑methyl group; strong anabolic and androgenic activity; aromatizes to methylestradiol.",
+        legit_uses: "Historically approved for muscle wasting and osteoporosis; no longer marketed in most countries.",
+        route_primary: "Oral",
+        route_other: "Not injectable in standard form; oral only.",
+        half_life: "≈3–6 hours.",
+        time_to_steady_state: "≈1–2 days.",
+        clinical_dose_typical: "Historical clinical use ≈5–15 mg/day.",
+        clinical_dose_extended: "Clinical trials up to ≈15 mg/day in divided doses.",
+        clinical_duration: "Short courses (weeks) in past medical use.",
+        community_dose_common: "≈20–50 mg/day for 4–6 weeks, often as kickstart to injectable cycles.",
+        community_dose_full_range: "≈10 mg/day (low) up to ≈100+ mg/day (very high‑risk).",
+        community_length_common: "Cycles ≈4–6 weeks; rapid mass/strength gains with significant water retention.",
+        side_effects_common: "Liver enzyme elevation, severe water retention and bloating, gynecomastia (aromatizes), acne, oily skin, hypertension.",
+        side_effects_serious: "Hepatotoxicity (17α‑alkylated), severe dyslipidemia, CV events, HPG suppression, mood swings.",
+        monitoring: "LFTs, lipid panel, BP, estradiol, hematocrit; consider AI if aromatization is problematic."
+      },
+      {
+        id: "methenolone_enanthate",
+        aliases: ["methenolone enanthate", "primobolan", "primo"],
+        name: "Methenolone Enanthate (Primobolan)",
+        class: "Injectable DHT derivative AAS",
+        mechanism: "Synthetic DHT derivative with 1‑methyl group; moderate anabolic activity, low androgenic, does not aromatize.",
+        legit_uses: "Historically for cachexia and anemia; rarely used clinically today.",
+        route_primary: "IM",
+        route_other: "Oral acetate form exists but is weak; injectable enanthate is standard.",
+        half_life: "≈10 days (enanthate ester IM).",
+        time_to_steady_state: "≈4–6 weeks.",
+        clinical_dose_typical: "Historical clinical use ≈200 mg IM every 2–3 weeks.",
+        clinical_dose_extended: "Clinical data limited; range ≈100–200 mg every 1–3 weeks.",
+        clinical_duration: "Weeks to months in cachexia/anemia contexts.",
+        community_dose_common: "Cycles: ≈400–800 mg/week for 10–16 weeks, often in cutting or lean mass cycles.",
+        community_dose_full_range: "≈200 mg/week (low/female) up to ≈1000+ mg/week (high‑dose male cycles).",
+        community_length_common: "Cycles ≈10–16 weeks; known for 'clean' gains with minimal side effects but expensive.",
+        side_effects_common: "Mild androgenic effects (acne, hair loss), no estrogenic sides, generally well‑tolerated.",
+        side_effects_serious: "HPG suppression, lipid changes (milder than other AAS), CV risk at high doses, hepatotoxicity if oral acetate form used.",
+        monitoring: "Lipids, LFTs, BP, hematocrit; considered one of the 'safer' AAS but still carries risks."
+      },
+      {
+        id: "drostanolone_propionate",
+        aliases: ["drostanolone propionate", "masteron", "mast prop"],
+        name: "Drostanolone Propionate (Masteron)",
+        class: "Injectable DHT derivative AAS",
+        mechanism: "2α‑methylated DHT; moderate anabolic activity, strong androgenic, no aromatization; anti‑estrogenic properties.",
+        legit_uses: "Historically for breast cancer (rare today); underground compound now.",
+        route_primary: "IM",
+        route_other: "Rarely SubQ; not oral.",
+        half_life: "≈2–3 days (propionate ester IM).",
+        time_to_steady_state: "≈1–2 weeks.",
+        clinical_dose_typical: "Historical breast cancer protocols ≈100 mg IM 3×/week.",
+        clinical_dose_extended: "Clinical data limited; ≈300 mg/week in divided doses historically.",
+        clinical_duration: "Weeks to months in breast cancer contexts.",
+        community_dose_common: "Cycles: ≈300–600 mg/week split EOD or 3×/week for 8–12 weeks, often in cutting cycles.",
+        community_dose_full_range: "≈200 mg/week (low) up to ≈800+ mg/week (high‑dose).",
+        community_length_common: "Cycles ≈8–12 weeks; popular pre‑contest for hardening effect.",
+        side_effects_common: "Strong androgenic effects (acne, hair loss, aggression), no estrogenic sides, joint dryness.",
+        side_effects_serious: "HPG suppression, dyslipidemia, CV risk, virilization in women.",
+        monitoring: "Lipids, LFTs, BP, hematocrit, PSA (androgenic)."
+      },
+      {
+        id: "telmisartan",
+        aliases: ["telmisartan", "micardis"],
+        name: "Telmisartan",
+        class: "Angiotensin II receptor blocker (ARB) antihypertensive",
+        mechanism: "Blocks angiotensin II type 1 receptors; lowers BP, has PPAR‑γ agonist activity (metabolic effects).",
+        legit_uses: "Hypertension, CV risk reduction, diabetic nephropathy.",
+        route_primary: "Oral",
+        route_other: "Oral only (tablet).",
+        half_life: "≈24 hours.",
+        time_to_steady_state: "≈5–7 days.",
+        clinical_dose_typical: "≈40–80 mg PO once daily for hypertension.",
+        clinical_dose_extended: "Label range ≈20–80 mg/day; up to 160 mg/day studied in some trials.",
+        clinical_duration: "Long‑term / indefinite for chronic HTN or CV protection.",
+        community_dose_common: "AAS users: ≈40–80 mg/day as 'on‑cycle' BP management and possible metabolic/PPARγ benefit.",
+        community_dose_full_range: "≈20 mg/day (low) up to ≈160 mg/day (clinical max; rarely exceeded in community use).",
+        community_length_common: "Ongoing during AAS cycles (8–16+ weeks) and sometimes during cruises or TRT.",
+        side_effects_common: "Dizziness, fatigue, hyperkalemia (mild), headache.",
+        side_effects_serious: "Hypotension (especially if combined with other BP meds or dehydration), hyperkalemia (monitor K⁺), angioedema (rare), renal impairment in susceptible patients.",
+        monitoring: "BP, serum potassium, creatinine/renal function, especially if combined with other antihypertensives or diuretics."
+      },
+      {
+        id: "anastrozole",
+        aliases: ["anastrozole", "arimidex"],
+        name: "Anastrozole (Arimidex)",
+        class: "Non‑steroidal aromatase inhibitor (AI)",
+        mechanism: "Selectively inhibits aromatase enzyme, reducing estrogen synthesis from androgens.",
+        legit_uses: "Hormone receptor‑positive breast cancer in postmenopausal women.",
+        route_primary: "Oral",
+        route_other: "Oral only (tablet).",
+        half_life: "≈40–50 hours.",
+        time_to_steady_state: "≈7–10 days.",
+        clinical_dose_typical: "≈1 mg PO once daily for breast cancer.",
+        clinical_dose_extended: "Clinical standard is 1 mg/day; lower doses studied in some contexts.",
+        clinical_duration: "Years in breast cancer adjuvant therapy.",
+        community_dose_common: "AAS users: ≈0.25–1 mg 2–3×/week to control estrogen‑related sides (gynecomastia, water retention) during aromatizable cycles.",
+        community_dose_full_range: "≈0.25 mg 2×/week (low/preventive) up to ≈1 mg/day (aggressive suppression; can crash estrogen).",
+        community_length_common: "Used on‑cycle (8–16 weeks) and sometimes during PCT or TRT if estrogen is elevated.",
+        side_effects_common: "Joint pain/stiffness (low estrogen), decreased libido, mood changes, hot flashes.",
+        side_effects_serious: "Osteoporosis/bone loss (chronic use, very low estrogen), dyslipidemia (worsening), CV risk if estrogen crashes too low.",
+        monitoring: "Estradiol levels (aim for low‑normal, not crashed), lipid panel, bone density if long‑term use, joint symptoms."
+      },
+      {
+        id: "exemestane",
+        aliases: ["exemestane", "aromasin"],
+        name: "Exemestane (Aromasin)",
+        class: "Steroidal aromatase inhibitor (AI)",
+        mechanism: "Irreversibly binds and inactivates aromatase (suicide inhibitor), reducing estrogen synthesis; mild androgenic structure.",
+        legit_uses: "Hormone receptor‑positive breast cancer in postmenopausal women.",
+        route_primary: "Oral",
+        route_other: "Oral only (tablet).",
+        half_life: "≈24 hours.",
+        time_to_steady_state: "≈5–7 days.",
+        clinical_dose_typical: "≈25 mg PO once daily for breast cancer.",
+        clinical_dose_extended: "Clinical standard 25 mg/day; lower doses not typically used in oncology.",
+        clinical_duration: "Years in breast cancer adjuvant therapy.",
+        community_dose_common: "AAS users: ≈12.5–25 mg every other day or 3×/week to control estrogen during aromatizable cycles.",
+        community_dose_full_range: "≈12.5 mg 2×/week (low/preventive) up to ≈25 mg/day (aggressive suppression; can crash estrogen).",
+        community_length_common: "On‑cycle (8–16 weeks) and sometimes during PCT (preferred over non‑steroidal AIs by some for HPTA recovery).",
+        side_effects_common: "Joint pain/stiffness, decreased libido, mood changes, hot flashes, mild androgenic effects (less than other AAS).",
+        side_effects_serious: "Osteoporosis/bone loss (chronic very low estrogen), dyslipidemia, CV risk if estrogen crashes.",
+        monitoring: "Estradiol (avoid crashing), lipid panel, bone density if prolonged use, joint symptoms."
+      },
+      {
+        id: "retatrutide",
+        aliases: ["retatrutide", "eli lilly retatrutide"],
+        name: "Retatrutide",
+        class: "Triple agonist peptide (GLP‑1, GIP, glucagon receptors)",
+        mechanism: "Activates GLP‑1, GIP, and glucagon receptors; reduces appetite, increases energy expenditure, improves glycemic control.",
+        legit_uses: "Investigational for obesity and type 2 diabetes (Phase 3 trials as of 2026).",
+        route_primary: "SubQ",
+        route_other: "SubQ injection only (not oral, not IM).",
+        half_life: "≈5–7 days (estimated from trial data).",
+        time_to_steady_state: "≈4–5 weeks.",
+        clinical_dose_typical: "Phase 3 trials testing ≈4–12 mg SubQ once weekly.",
+        clinical_dose_extended: "Trial doses up to 12 mg/week; not yet approved, so no official label.",
+        clinical_duration: "Chronic use in trials (48+ weeks for obesity).",
+        community_dose_common: "Underground use: ≈2–8 mg SubQ once weekly for weight loss, often starting low and titrating up.",
+        community_dose_full_range: "≈1 mg/week (low/starting) up to ≈12 mg/week (trial max; higher is speculative).",
+        community_length_common: "Cycles or ongoing use for months to achieve and maintain weight loss.",
+        side_effects_common: "GI symptoms (nausea, vomiting, diarrhea), decreased appetite, fatigue, constipation.",
+        side_effects_serious: "Pancreatitis risk, gallbladder disease, severe GI distress, hypoglycemia if combined with other agents, theoretical thyroid C‑cell tumor risk (class warning for GLP‑1 agonists).",
+        monitoring: "Weight, HbA1c/glucose, lipase/amylase (pancreatitis), gallbladder symptoms, GI tolerance."
+      },
+      {
+        id: "semaglutide",
+        aliases: ["semaglutide", "ozempic", "wegovy"],
+        name: "Semaglutide",
+        class: "GLP‑1 receptor agonist peptide",
+        mechanism: "Mimics GLP‑1 hormone; enhances insulin secretion, suppresses glucagon, slows gastric emptying, reduces appetite.",
+        legit_uses: "Type 2 diabetes (Ozempic), chronic weight management (Wegovy), CV risk reduction.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection once weekly; oral form (Rybelsus) exists but less potent.",
+        half_life: "≈1 week (≈7 days).",
+        time_to_steady_state: "≈4–5 weeks.",
+        clinical_dose_typical: "T2DM: ≈0.5–1 mg SubQ once weekly (Ozempic); Obesity: ≈1.7–2.4 mg once weekly (Wegovy).",
+        clinical_dose_extended: "Label max 2.4 mg/week for obesity; diabetes up to 2 mg/week.",
+        clinical_duration: "Long‑term / indefinite for chronic disease management.",
+        community_dose_common: "Weight loss: ≈0.5–2.4 mg SubQ once weekly, often starting low (0.25 mg) and titrating up over weeks.",
+        community_dose_full_range: "≈0.25 mg/week (starting/low) up to ≈2.4 mg/week (label max; some exceed off‑label).",
+        community_length_common: "Months to ongoing for sustained weight loss; rapid rebound if discontinued.",
+        side_effects_common: "GI symptoms (nausea, vomiting, diarrhea, constipation), decreased appetite, fatigue, injection site reactions.",
+        side_effects_serious: "Pancreatitis, gallbladder disease (cholecystitis, cholelithiasis), severe GI distress, hypoglycemia (if with insulin/sulfonylureas), thyroid C‑cell tumor risk (class warning, mainly rodent data).",
+        monitoring: "Weight, HbA1c/glucose, lipase/amylase, gallbladder symptoms, GI tolerance, thyroid monitoring if risk factors."
+      },
+      {
+        id: "tirzepatide",
+        aliases: ["tirzepatide", "mounjaro", "zepbound"],
+        name: "Tirzepatide",
+        class: "Dual agonist peptide (GLP‑1 and GIP receptors)",
+        mechanism: "Activates both GLP‑1 and GIP receptors; enhances insulin secretion, suppresses glucagon, reduces appetite, increases energy expenditure.",
+        legit_uses: "Type 2 diabetes (Mounjaro), chronic weight management (Zepbound).",
+        route_primary: "SubQ",
+        route_other: "SubQ injection once weekly; not oral or IM.",
+        half_life: "≈5 days.",
+        time_to_steady_state: "≈4 weeks.",
+        clinical_dose_typical: "T2DM: ≈5–15 mg SubQ once weekly; Obesity: ≈5–15 mg once weekly, titrated up.",
+        clinical_dose_extended: "Label max 15 mg/week for both indications.",
+        clinical_duration: "Long‑term / indefinite for chronic disease management.",
+        community_dose_common: "Weight loss: ≈2.5–15 mg SubQ once weekly, starting low (2.5 mg) and titrating up every 4 weeks.",
+        community_dose_full_range: "≈2.5 mg/week (starting) up to ≈15 mg/week (label max; higher is off‑label and risky).",
+        community_length_common: "Months to ongoing; weight regain common if discontinued.",
+        side_effects_common: "GI symptoms (nausea, vomiting, diarrhea, constipation), decreased appetite, injection site reactions, fatigue.",
+        side_effects_serious: "Pancreatitis, gallbladder disease, severe GI distress, hypoglycemia (if with insulin/sulfonylureas), thyroid C‑cell tumor risk (class warning).",
+        monitoring: "Weight, HbA1c/glucose, lipase/amylase, gallbladder symptoms, GI tolerance, thyroid if risk factors."
+      },
+      {
+        id: "ghk_cu",
+        aliases: ["ghk-cu", "copper peptide", "ghk copper"],
+        name: "GHK‑Cu",
+        class: "Copper‑binding tripeptide (Gly‑His‑Lys)",
+        mechanism: "Naturally occurring peptide; proposed wound healing, collagen synthesis, anti‑inflammatory, and antioxidant effects via copper chelation and cellular signaling.",
+        legit_uses: "Experimental/cosmetic use; no FDA approval for systemic therapy; topical in some skincare products.",
+        route_primary: "SubQ",
+        route_other: "Also used topically (creams/serums); IM less common; not oral (degraded in GI).",
+        half_life: "≈Minutes to hours (short; exact data limited).",
+        time_to_steady_state: "Not applicable (short half‑life, multiple doses).",
+        clinical_dose_typical: "No established clinical protocols; research doses ≈1–3 mg/kg IV in animal studies.",
+        clinical_dose_extended: "Human data sparse; no approved dosing.",
+        clinical_duration: "Experimental protocols vary; short‑term in studies.",
+        community_dose_common: "≈1–3 mg SubQ daily or several times per week for skin/hair/anti‑aging goals.",
+        community_dose_full_range: "≈0.5 mg/day (low) up to ≈5+ mg/day (higher doses anecdotal).",
+        community_length_common: "Cycles of 4–8 weeks or ongoing; largely anecdotal.",
+        side_effects_common: "Injection site reactions, mild GI upset if taken orally (rare), copper taste.",
+        side_effects_serious: "Copper toxicity if excessive or combined with other copper sources (hepatotoxicity, neurological effects); hypersensitivity reactions; limited long‑term safety data.",
+        monitoring: "Serum copper and ceruloplasmin if prolonged use, liver function, symptoms of copper overload."
+      },
+      {
+        id: "hgh",
+        aliases: ["hgh", "human growth hormone", "somatropin", "gh"],
+        name: "Human Growth Hormone (HGH)",
+        class: "Recombinant human growth hormone peptide",
+        mechanism: "Mimics endogenous GH; promotes growth, protein synthesis, lipolysis, and IGF‑1 production; anabolic and metabolic effects.",
+        legit_uses: "Pediatric growth hormone deficiency, adult GH deficiency, Turner syndrome, Prader‑Willi syndrome, chronic kidney disease, HIV wasting.",
+        route_primary: "SubQ",
+        route_other: "SubQ standard; IM possible but less common; not oral.",
+        half_life: "≈2–3 hours (IV/SubQ).",
+        time_to_steady_state: "Not applicable (multiple daily doses common); IGF‑1 levels peak after weeks of use.",
+        clinical_dose_typical: "Adults: ≈0.2–1 mg/day SubQ (≈0.6–3 IU/day), adjusted to IGF‑1 levels; Pediatrics: higher per kg.",
+        clinical_dose_extended: "Clinical range ≈0.15–1.5 mg/day depending on indication and weight.",
+        clinical_duration: "Long‑term in deficiency states; months to years with monitoring.",
+        community_dose_common: "Anti‑aging/bodybuilding: ≈2–4 IU/day (≈0.7–1.3 mg/day) for fat loss/recovery; cycles: ≈4–8 IU/day (≈1.3–2.7 mg/day) for muscle gain, split into 2 doses.",
+        community_dose_full_range: "≈1 IU/day (low/conservative) up to ≈10+ IU/day (high‑risk, expensive, side effects).",
+        community_length_common: "Cycles ≈3–6 months minimum for full effects; some use year‑round.",
+        side_effects_common: "Edema, joint pain, carpal tunnel syndrome, insulin resistance, headache.",
+        side_effects_serious: "Diabetes/hyperglycemia, acromegaly‑like features (long‑term high dose), increased cancer risk (controversial), organ enlargement, CV events.",
+        monitoring: "IGF‑1 levels (aim physiologic range), fasting glucose/HbA1c, thyroid (GH can suppress T4→T3), lipids, BP, watch for signs of acromegaly."
+      },
+      {
+        id: "kpv",
+        aliases: ["kpv", "kpv peptide"],
+        name: "KPV",
+        class: "Tripeptide (Lys‑Pro‑Val), α‑MSH fragment",
+        mechanism: "Anti‑inflammatory; proposed to modulate immune response and gut inflammation via α‑MSH pathway fragment.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of IBD and inflammation.",
+        route_primary: "SubQ",
+        route_other: "Also oral (capsule, often for gut targeting); topical in some formulations; not IM.",
+        half_life: "Unknown (short, likely minutes to hours).",
+        time_to_steady_state: "Not applicable (short half‑life).",
+        clinical_dose_typical: "No established clinical protocols; animal studies use mg/kg doses.",
+        clinical_dose_extended: "Human data extremely limited.",
+        clinical_duration: "Experimental; variable.",
+        community_dose_common: "SubQ: ≈0.5–2 mg once or twice daily; Oral: ≈500–1000 mcg 1–2×/day for gut inflammation anecdotally.",
+        community_dose_full_range: "≈0.25 mg/day (low) up to ≈3+ mg/day (higher doses anecdotal).",
+        community_length_common: "Cycles of 4–8 weeks or ongoing for chronic gut issues; largely anecdotal.",
+        side_effects_common: "Generally well‑tolerated; mild injection site reactions, GI changes if oral.",
+        side_effects_serious: "Unknown long‑term safety; potential immune modulation effects; limited human data.",
+        monitoring: "Symptom tracking (inflammation markers if available), watch for hypersensitivity."
+      },
+      {
+        id: "cerebrolysin",
+        aliases: ["cerebrolysin"],
+        name: "Cerebrolysin",
+        class: "Neurotrophic peptide preparation (porcine brain‑derived)",
+        mechanism: "Contains neurotrophic factors; proposed neuroprotective, neuroregenerative, and cognitive enhancement via BDNF‑like activity.",
+        legit_uses: "Approved in some countries for stroke, traumatic brain injury, dementia (not FDA‑approved in USA).",
+        route_primary: "IV",
+        route_other: "IV infusion or slow injection; sometimes IM; not oral or SubQ standard.",
+        half_life: "Unknown (complex peptide mixture).",
+        time_to_steady_state: "Not applicable (multiple doses in protocols).",
+        clinical_dose_typical: "≈10–60 mL IV per session, 5 days/week for 2–4 weeks in stroke/TBI protocols.",
+        clinical_dose_extended: "Clinical trials up to 60 mL/session; courses repeat as needed.",
+        clinical_duration: "Short courses (2–4 weeks) with breaks; sometimes repeated.",
+        community_dose_common: "Nootropic/biohacking: ≈5–10 mL IV or IM 3–5×/week for cognitive enhancement.",
+        community_dose_full_range: "≈2 mL/session (low) up to ≈30 mL/session (high, clinical range).",
+        community_length_common: "Cycles of 2–4 weeks, then break; some repeat quarterly.",
+        side_effects_common: "Injection site reactions (IM), headache, dizziness, agitation, mild GI upset.",
+        side_effects_serious: "Allergic reactions (porcine‑derived), seizure risk in predisposed (rare), unknown long‑term safety.",
+        monitoring: "Cognitive function tracking, watch for hypersensitivity, seizure precautions."
+      },
+      {
+        id: "melanotan_1",
+        aliases: ["melanotan 1", "mt1", "afamelanotide"],
+        name: "Melanotan I (Afamelanotide)",
+        class: "Synthetic α‑MSH analog peptide",
+        mechanism: "Activates melanocortin 1 receptor (MC1R); stimulates melanogenesis (skin darkening) and proposed photoprotection.",
+        legit_uses: "Afamelanotide (Scenesse) approved in some countries for erythropoietic protoporphyria (EPP) photoprotection.",
+        route_primary: "SubQ",
+        route_other: "SubQ implant (Scenesse) or injection; not oral, not IM standard.",
+        half_life: "≈30–60 minutes (injection); implant releases over months.",
+        time_to_steady_state: "Tan develops over days to weeks of dosing.",
+        clinical_dose_typical: "Scenesse implant ≈16 mg SubQ every 2 months for EPP.",
+        clinical_dose_extended: "Approved implant dose is fixed; injection protocols vary.",
+        clinical_duration: "Chronic in EPP with repeated implants.",
+        community_dose_common: "Tanning: ≈0.25–1 mg SubQ daily until desired tan, then maintenance ≈0.25–0.5 mg 2–3×/week.",
+        community_dose_full_range: "≈0.1 mg/day (low/loading) up to ≈2 mg/day (rare, higher side effects).",
+        community_length_common: "Loading phase 1–2 weeks, then maintenance indefinitely or seasonally.",
+        side_effects_common: "Nausea, facial flushing, spontaneous erections (less than MT2), darkening of moles and freckles, injection site reactions.",
+        side_effects_serious: "Potential increased melanoma risk (theoretical, α‑MSH pathway), unknown long‑term safety, hyperpigmentation of existing lesions.",
+        monitoring: "Skin exams (moles, lesions), watch for changes in pigmentation, dermatology consult recommended."
+      },
+      {
+        id: "melanotan_2",
+        aliases: ["melanotan 2", "mt2", "melanotan ii"],
+        name: "Melanotan II",
+        class: "Synthetic α‑MSH analog peptide",
+        mechanism: "Activates multiple melanocortin receptors (MC1R, MC3R, MC4R); stimulates melanogenesis, appetite suppression, and sexual arousal.",
+        legit_uses: "None approved; research compound; underground use for tanning and libido.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection; not oral, not IM standard.",
+        half_life: "≈30–60 minutes.",
+        time_to_steady_state: "Tan develops over days to weeks.",
+        clinical_dose_typical: "No clinical approval; research doses ≈0.5–1 mg.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "N/A.",
+        community_dose_common: "Tanning: ≈0.25–1 mg SubQ daily during loading, then ≈0.25–0.5 mg 2–3×/week maintenance.",
+        community_dose_full_range: "≈0.1 mg/day (low) up to ≈2 mg/day (higher side effects, rare).",
+        community_length_common: "Loading 1–2 weeks, maintenance indefinitely or seasonally; many use year‑round at low dose.",
+        side_effects_common: "Nausea (strong, especially first doses), facial flushing, spontaneous erections, darkening of moles/freckles, injection site reactions, appetite suppression.",
+        side_effects_serious: "Potential melanoma risk (theoretical), unknown long‑term safety, hyperpigmentation of lesions, priapism (rare).",
+        monitoring: "Skin exams (moles, lesions), watch for changes, dermatology consult recommended."
+      },
+      {
+        id: "insulin",
+        aliases: ["insulin", "humalog", "novolog", "regular insulin"],
+        name: "Insulin",
+        class: "Peptide hormone (recombinant human insulin or analogs)",
+        mechanism: "Binds insulin receptors; promotes glucose uptake into cells, glycogen synthesis, protein synthesis; suppresses lipolysis and gluconeogenesis.",
+        legit_uses: "Type 1 diabetes, type 2 diabetes (when oral agents insufficient), diabetic ketoacidosis.",
+        route_primary: "SubQ",
+        route_other: "SubQ standard; IV in hospital (DKA); inhaled form exists (Afrezza); not IM standard.",
+        half_life: "Varies by type: rapid‑acting ≈1 hour, regular ≈4–6 hours, long‑acting ≈12–24+ hours.",
+        time_to_steady_state: "Depends on formulation; rapid peaks in 1–2 hours, long‑acting steady over days.",
+        clinical_dose_typical: "Highly individualized; T1DM: ≈0.5–1 unit/kg/day total (basal + bolus); T2DM: variable.",
+        clinical_dose_extended: "Clinical range ≈0.2–2+ units/kg/day depending on insulin resistance and type.",
+        clinical_duration: "Lifelong in T1DM; chronic in T2DM.",
+        community_dose_common: "Bodybuilding (extremely high‑risk): ≈5–15 IU rapid‑acting post‑workout with carbs; some use long‑acting at ≈10–20 IU/day.",
+        community_dose_full_range: "≈2 IU (low/experimental) up to ≈50+ IU/day (very high‑risk, often with GH).",
+        community_length_common: "Short cycles (4–8 weeks) or contest prep; some use year‑round with GH (extreme risk).",
+        side_effects_common: "Hypoglycemia (potentially severe), weight gain, lipodystrophy at injection sites.",
+        side_effects_serious: "Severe hypoglycemia (coma, death), hypokalemia, insulin resistance with chronic misuse, cardiac arrest if overdosed.",
+        monitoring: "Blood glucose (critical; continuous glucose monitor recommended if misused), HbA1c, potassium, watch for hypoglycemic symptoms."
+      },
+      {
+        id: "semax",
+        aliases: ["semax"],
+        name: "Semax",
+        class: "Synthetic heptapeptide (ACTH fragment analog)",
+        mechanism: "ACTH(4‑10) analog; proposed nootropic, neuroprotective, and anxiolytic effects via BDNF modulation and neurotransmitter regulation.",
+        legit_uses: "Approved in Russia for stroke, cognitive impairment, and neuroprotection; not FDA‑approved in USA.",
+        route_primary: "Intranasal",
+        route_other: "Intranasal drops standard; SubQ possible but less common; not oral (degraded).",
+        half_life: "≈Minutes (short, exact data limited).",
+        time_to_steady_state: "Not applicable (multiple daily doses).",
+        clinical_dose_typical: "Russian protocols: ≈0.3–3 mg intranasal daily in divided doses.",
+        clinical_dose_extended: "Clinical range ≈0.3–6 mg/day intranasal.",
+        clinical_duration: "Short courses (weeks) in stroke/TBI; chronic in some cognitive protocols.",
+        community_dose_common: "Nootropic use: ≈0.3–1 mg intranasal 1–3×/day for focus/cognitive enhancement.",
+        community_dose_full_range: "≈0.1 mg/day (low) up to ≈3 mg/day (higher doses).",
+        community_length_common: "Cycles of 2–4 weeks, then break; some use daily for months.",
+        side_effects_common: "Nasal irritation, mild headache, restlessness, insomnia if dosed late.",
+        side_effects_serious: "Unknown long‑term safety in healthy individuals; potential overstimulation; limited Western data.",
+        monitoring: "Symptom tracking, cognitive function, watch for sleep disturbances."
+      },
+      {
+        id: "selank",
+        aliases: ["selank"],
+        name: "Selank",
+        class: "Synthetic heptapeptide (tuftsin analog)",
+        mechanism: "Tuftsin analog; proposed anxiolytic, nootropic, and immunomodulatory effects via enkephalin and BDNF modulation.",
+        legit_uses: "Approved in Russia for anxiety and cognitive disorders; not FDA‑approved in USA.",
+        route_primary: "Intranasal",
+        route_other: "Intranasal drops standard; SubQ possible but less common; not oral (degraded).",
+        half_life: "≈Minutes to hours (short, exact data limited).",
+        time_to_steady_state: "Not applicable (multiple daily doses).",
+        clinical_dose_typical: "Russian protocols: ≈0.3–3 mg intranasal daily in divided doses.",
+        clinical_dose_extended: "Clinical range ≈0.3–6 mg/day intranasal.",
+        clinical_duration: "Short courses (weeks) for anxiety/stress; variable in cognitive use.",
+        community_dose_common: "Anxiolytic/nootropic: ≈0.25–1 mg intranasal 1–3×/day for stress reduction and focus.",
+        community_dose_full_range: "≈0.1 mg/day (low) up to ≈3 mg/day (higher doses).",
+        community_length_common: "Cycles of 2–4 weeks or ongoing; many use daily for chronic anxiety.",
+        side_effects_common: "Nasal irritation, mild sedation or drowsiness, headache (rare).",
+        side_effects_serious: "Unknown long‑term safety; potential immune effects; limited Western data.",
+        monitoring: "Symptom tracking, anxiety/mood assessment, watch for excessive sedation."
+      },
+      {
+        id: "mots_c",
+        aliases: ["mots-c", "mots c", "motsc"],
+        name: "MOTS‑c",
+        class: "Mitochondrial‑derived peptide (16 amino acids)",
+        mechanism: "Encoded in mitochondrial DNA; proposed metabolic regulator, insulin sensitizer, and exercise mimetic via AMPK activation.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of metabolic disease and aging.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection; IM possible; not oral (degraded).",
+        half_life: "Unknown (short, likely minutes to hours).",
+        time_to_steady_state: "Not applicable (short half‑life).",
+        clinical_dose_typical: "No established clinical protocols; animal studies use mg/kg doses.",
+        clinical_dose_extended: "Human data extremely limited.",
+        clinical_duration: "Experimental.",
+        community_dose_common: "≈5–15 mg SubQ 2–3×/week for metabolic health, fat loss, and endurance anecdotally.",
+        community_dose_full_range: "≈2 mg/dose (low) up to ≈20+ mg/dose (higher doses anecdotal).",
+        community_length_common: "Cycles of 4–8 weeks or ongoing; largely anecdotal.",
+        side_effects_common: "Injection site reactions, mild fatigue, flushing (rare).",
+        side_effects_serious: "Unknown long‑term safety; potential metabolic effects; very limited human data.",
+        monitoring: "Metabolic markers (glucose, insulin sensitivity if available), symptom tracking."
+      },
+      {
+        id: "nad_plus",
+        aliases: ["nad+", "nad plus", "nicotinamide adenine dinucleotide"],
+        name: "NAD+",
+        class: "Coenzyme (nicotinamide adenine dinucleotide)",
+        mechanism: "Essential cofactor in cellular energy metabolism (glycolysis, TCA cycle, ETC); involved in DNA repair, sirtuins, and cellular signaling.",
+        legit_uses: "Experimental IV/SubQ supplementation for aging, fatigue, addiction (not FDA‑approved for these); oral precursors (NMN, NR) are supplements.",
+        route_primary: "IV",
+        route_other: "IV infusion standard for direct NAD+; SubQ less common; oral NAD+ poorly absorbed (use precursors like NMN/NR orally).",
+        half_life: "≈Minutes (IV NAD+ rapidly metabolized).",
+        time_to_steady_state: "Not applicable (infusions repeated).",
+        clinical_dose_typical: "Experimental IV protocols: ≈250–1000 mg per infusion over 2–4 hours.",
+        clinical_dose_extended: "IV range ≈100–1500 mg per session; no official dosing.",
+        clinical_duration: "Short courses (days to weeks) or repeated monthly; highly variable.",
+        community_dose_common: "IV NAD+: ≈250–500 mg per infusion 1–3×/week for energy/anti‑aging; oral NMN/NR: ≈250–1000 mg/day.",
+        community_dose_full_range: "IV: ≈100 mg (low) up to ≈1500 mg (high, uncomfortable); oral precursors ≈100–2000 mg/day.",
+        community_length_common: "IV: series of 5–10 infusions, then monthly maintenance; oral: daily ongoing.",
+        side_effects_common: "IV: flushing, chest tightness, nausea, headache (dose/rate dependent); oral precursors generally well‑tolerated.",
+        side_effects_serious: "High‑dose IV can cause severe nausea/vomiting, hypotension, unknown long‑term effects; oral precursors: potential methylation burden.",
+        monitoring: "Symptom tracking, energy levels, NAD+/NADH ratio if available, watch for adverse infusion reactions."
+      },
+      {
+        id: "5_amino_1mq",
+        aliases: ["5-amino-1mq", "5-amino-1-methylquinolinium", "5amino1mq"],
+        name: "5‑amino‑1MQ",
+        class: "Small molecule NNMT inhibitor",
+        mechanism: "Inhibits nicotinamide N‑methyltransferase (NNMT); proposed to increase NAD+ availability and boost metabolism/fat oxidation.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of obesity and metabolic disease.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection; oral absorption unclear; not IM standard.",
+        half_life: "Unknown (limited human data).",
+        time_to_steady_state: "Unknown.",
+        clinical_dose_typical: "No established clinical protocols; animal studies extrapolate to ≈50–100 mg in humans.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "Experimental.",
+        community_dose_common: "≈50–100 mg SubQ daily for fat loss and metabolic enhancement anecdotally.",
+        community_dose_full_range: "≈25 mg/day (low) up to ≈150 mg/day (higher doses speculative).",
+        community_length_common: "Cycles of 4–8 weeks; largely anecdotal.",
+        side_effects_common: "Injection site reactions, mild GI upset, flushing (rare).",
+        side_effects_serious: "Unknown long‑term safety; potential effects on methylation pathways; very limited human data.",
+        monitoring: "Weight, metabolic markers (if available), symptom tracking, watch for unexpected effects."
+      },
+      {
+        id: "bpc_157",
+        aliases: ["bpc-157", "bpc 157", "body protection compound"],
+        name: "BPC‑157",
+        class: "Synthetic pentadecapeptide (derived from gastric BPC)",
+        mechanism: "Proposed to promote healing via angiogenesis, modulation of growth factors (VEGF, etc.), and anti‑inflammatory effects; exact mechanisms unclear.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of GI ulcers, tendon/ligament injury, and wound healing.",
+        route_primary: "SubQ",
+        route_other: "SubQ and IM both common (often local to injury); oral less common (GI targeting); not IV standard.",
+        half_life: "Unknown (short, likely minutes to hours).",
+        time_to_steady_state: "Not applicable (multiple doses).",
+        clinical_dose_typical: "No established clinical protocols; animal studies extrapolate to ≈200–500 mcg in humans.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "Experimental; short courses in animal models.",
+        community_dose_common: "≈250–500 mcg SubQ or IM once or twice daily for injury recovery (tendon, ligament, gut).",
+        community_dose_full_range: "≈200 mcg/day (low) up to ≈1000 mcg/day (higher doses anecdotal).",
+        community_length_common: "Cycles of 4–8 weeks for acute injuries; some use longer for chronic issues.",
+        side_effects_common: "Injection site reactions, mild GI changes, generally well‑tolerated.",
+        side_effects_serious: "Unknown long‑term safety; potential effects on angiogenesis (theoretical cancer concern in susceptible individuals); very limited human data.",
+        monitoring: "Symptom tracking (pain, mobility), watch for injection site issues, consider imaging if treating structural injury."
+      },
+      {
+        id: "tb_500",
+        aliases: ["tb-500", "tb 500", "thymosin beta 4"],
+        name: "TB‑500",
+        class: "Synthetic peptide (thymosin β4 fragment)",
+        mechanism: "Mimics thymosin β4; proposed to promote healing, angiogenesis, cell migration, and anti‑inflammatory effects via actin regulation.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of wound healing and cardiac injury.",
+        route_primary: "SubQ",
+        route_other: "SubQ and IM both used; not oral (degraded); not IV standard.",
+        half_life: "≈Hours (short, exact data limited).",
+        time_to_steady_state: "Not applicable (multiple doses).",
+        clinical_dose_typical: "No established clinical protocols; animal studies extrapolate to ≈2–10 mg in humans.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "Experimental.",
+        community_dose_common: "Loading: ≈5–10 mg SubQ or IM 2×/week for 4–6 weeks; maintenance: ≈2–5 mg once weekly.",
+        community_dose_full_range: "≈2 mg/week (low/maintenance) up to ≈20 mg/week (loading, anecdotal).",
+        community_length_common: "Loading phase 4–6 weeks, then maintenance or stop; some cycle on/off.",
+        side_effects_common: "Injection site reactions, mild fatigue, lethargy (some users), generally well‑tolerated.",
+        side_effects_serious: "Unknown long‑term safety; potential angiogenesis effects (theoretical cancer concern); very limited human data.",
+        monitoring: "Symptom tracking (pain, recovery), watch for injection site issues, consider imaging for structural injuries."
+      },
+      {
+        id: "cjc_1295",
+        aliases: ["cjc-1295", "cjc 1295", "cjc1295"],
+        name: "CJC‑1295",
+        class: "Synthetic GHRH analog peptide",
+        mechanism: "Growth hormone releasing hormone (GHRH) analog; stimulates pituitary GH release; two forms: with DAC (long half‑life) and without DAC (short, often stacked with GHRP).",
+        legit_uses: "Experimental; no FDA approval; studied for GH deficiency and anti‑aging.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection; not oral (degraded); not IM standard.",
+        half_life: "With DAC: ≈6–8 days; without DAC: ≈30 minutes.",
+        time_to_steady_state: "With DAC: ≈4 weeks; without DAC: not applicable (pulsatile dosing).",
+        clinical_dose_typical: "No established clinical protocols; research doses ≈1–2 mg with DAC weekly, or ≈100 mcg without DAC per dose.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "Experimental.",
+        community_dose_common: "With DAC: ≈2 mg SubQ once or twice weekly; without DAC: ≈100–200 mcg 1–3×/day (often with Ipamorelin/GHRP).",
+        community_dose_full_range: "With DAC: ≈1–4 mg/week; without DAC: ≈50–300 mcg per dose.",
+        community_length_common: "Cycles of 3–6 months; some use ongoing for anti‑aging.",
+        side_effects_common: "Injection site reactions, water retention, joint pain, headache, flushing (GHRH/GH effects).",
+        side_effects_serious: "Potential pituitary desensitization (DAC form), insulin resistance, unknown long‑term safety, risk of acromegaly‑like effects at high doses.",
+        monitoring: "IGF‑1 levels, fasting glucose, symptoms of GH excess (joint pain, edema), watch for injection site issues."
+      },
+      {
+        id: "humanin",
+        aliases: ["humanin"],
+        name: "Humanin",
+        class: "Mitochondrial‑derived peptide (24 amino acids)",
+        mechanism: "Encoded in mitochondrial DNA; proposed cytoprotective, neuroprotective, and metabolic effects; modulates apoptosis and insulin sensitivity.",
+        legit_uses: "Experimental; no FDA approval; studied in animal models of Alzheimer's, stroke, and metabolic disease.",
+        route_primary: "SubQ",
+        route_other: "SubQ injection; IM possible; not oral (degraded).",
+        half_life: "Unknown (short, likely minutes to hours).",
+        time_to_steady_state: "Not applicable (short half‑life).",
+        clinical_dose_typical: "No established clinical protocols; animal studies extrapolate to ≈1–5 mg in humans.",
+        clinical_dose_extended: "N/A (not approved).",
+        clinical_duration: "Experimental.",
+        community_dose_common: "≈2–5 mg SubQ 2–3×/week for neuroprotection and metabolic health anecdotally.",
+        community_dose_full_range: "≈1 mg/dose (low) up to ≈10 mg/dose (higher doses speculative).",
+        community_length_common: "Cycles of 4–8 weeks or ongoing; largely anecdotal.",
+        side_effects_common: "Injection site reactions, generally well‑tolerated.",
+        side_effects_serious: "Unknown long‑term safety; potential metabolic/apoptotic pathway effects; very limited human data.",
+        monitoring: "Symptom tracking, cognitive/metabolic markers if available."
+      },
+      {
+        id: "tesamorelin",
+        aliases: ["tesamorelin", "egrifta"],
+        name: "Tesamorelin",
+        class: "Synthetic GHRH analog peptide",
+        mechanism: "GHRH analog; stimulates pituitary GH release; reduces visceral adipose tissue.",
+        legit_uses: "FDA‑approved for HIV‑associated lipodystrophy (excess visceral fat).",
+        route_primary: "SubQ",
+        route_other: "SubQ injection daily; not oral; not IM standard.",
+        half_life: "≈26–38 minutes.",
+        time_to_steady_state: "Not applicable (daily dosing, pulsatile GH release).",
+        clinical_dose_typical: "≈2 mg SubQ once daily for lipodystrophy.",
+        clinical_dose_extended: "Label dose 2 mg/day; lower doses not standard.",
+        clinical_duration: "Chronic in HIV lipodystrophy; months to years.",
+        community_dose_common: "Fat loss / body composition: ≈1–2 mg SubQ daily, often in cycles.",
+        community_dose_full_range: "≈1 mg/day (low) up to ≈2 mg/day (label max; higher not typical).",
+        community_length_common: "Cycles of 3–6 months; some use longer for sustained visceral fat reduction.",
+        side_effects_common: "Injection site reactions, joint pain, peripheral edema, hyperglycemia, muscle pain.",
+        side_effects_serious: "Insulin resistance / diabetes risk, fluid retention, potential pituitary effects, unknown long‑term CV effects.",
+        monitoring: "IGF‑1, fasting glucose/HbA1c, lipids, visceral fat (imaging if available), watch for edema and joint pain."
+      },
+      {
+        id: "dsip",
+        aliases: ["dsip", "delta sleep inducing peptide"],
+        name: "DSIP",
+        class: "Neuropeptide (delta sleep‑inducing peptide)",
+        mechanism: "Proposed to induce slow‑wave sleep, modulate stress response, and regulate circadian rhythms; exact mechanisms unclear.",
+        legit_uses: "Experimental; studied in Russia/Europe for insomnia and stress; not FDA‑approved.",
+        route_primary: "SubQ",
+        route_other: "SubQ or IM injection; IV in some research; not oral (degraded).",
+        half_life: "≈Minutes (short, exact data limited).",
+        time_to_steady_state: "Not applicable (single doses or short courses).",
+        clinical_dose_typical: "Research protocols: ≈0.5–5 mg per dose.",
+        clinical_dose_extended: "Variable in studies; no official dosing.",
+        clinical_duration: "Short courses (days to weeks) in research.",
+        community_dose_common: "≈100–300 mcg SubQ before bed for sleep improvement anecdotally.",
+        community_dose_full_range: "≈50 mcg (low) up to ≈1 mg (higher doses anecdotal).",
+        community_length_common: "Used as needed or nightly for 1–2 weeks, then break; some use intermittently.",
+        side_effects_common: "Sedation (intended), mild headache, grogginess next day (some users).",
+        side_effects_serious: "Unknown long‑term safety; potential circadian disruption; limited human data.",
+        monitoring: "Sleep quality tracking, watch for excessive daytime sedation."
+      },
+      {
+        id: "epithalon",
+        aliases: ["epithalon", "epitalon", "epithalone"],
+        name: "Epithalon",
+        class: "Synthetic tetrapeptide (Ala‑Glu‑Asp‑Gly)",
+        mechanism: "Proposed telomerase activator and circadian regulator; may increase telomere length and modulate pineal function (melatonin).",
+        legit_uses: "Experimental; studied in Russia for aging and circadian disorders; not FDA‑approved.",
+        route_primary: "SubQ",
+        route_other: "SubQ or IM injection; oral less common (unclear absorption); not IV standard.",
+        half_life: "Unknown (short, likely minutes to hours).",
+        time_to_steady_state: "Not applicable (short courses).",
+        clinical_dose_typical: "Russian research: ≈5–10 mg per cycle over 10–20 days.",
+        clinical_dose_extended: "No official dosing; protocols vary widely.",
+        clinical_duration: "Short cycles (10–20 days) repeated 1–2×/year in research.",
+        community_dose_common: "≈5–10 mg total per cycle: ≈0.5–1 mg SubQ daily for 10–20 days, then break for months.",
+        community_dose_full_range: "≈0.5 mg/day (low) up to ≈2 mg/day (higher doses anecdotal).",
+        community_length_common: "Cycles of 10–20 days, 1–2×/year; some use more frequently.",
+        side_effects_common: "Generally well‑tolerated; mild injection site reactions, drowsiness (melatonin effect).",
+        side_effects_serious: "Unknown long‑term safety; theoretical concern re: telomerase and cancer (unproven); very limited human data.",
+        monitoring: "Symptom tracking, sleep quality, consider telomere length testing if available (expensive, not routine)."
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const resultsCard = document.getElementById("resultsCard");
+    const hintPills = document.getElementById("hintPills");
+
+    function initHintPills() {
+      const names = [];
+      DRUGS.forEach(d => {
+        if (!names.includes(d.name)) names.push(d.name);
+      });
+      const sample = names.slice(0, 8);
+      sample.forEach(name => {
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.textContent = name;
+        pill.addEventListener("click", () => {
+          searchInput.value = name;
+          handleSearch(name);
+        });
+        hintPills.appendChild(pill);
+      });
+    }
+
+    function normalize(str) {
+      return (str || "").toLowerCase().trim();
+    }
+
+    function findCompound(query) {
+      const q = normalize(query);
+      if (!q) return null;
+      for (const d of DRUGS) {
+        if (normalize(d.name) === q) return d;
+        if ((d.aliases || []).some(a => normalize(a) === q)) return d;
+      }
+      for (const d of DRUGS) {
+        const text = [d.name, ...(d.aliases || [])].join(" ").toLowerCase();
+        if (text.includes(q)) return d;
+      }
+      return null;
+    }
+
+    function renderCompound(d) {
+      const html = `
+        <div class="compound-header">
+          <div>
+            <div class="compound-title">${d.name}</div>
+            <div class="compound-class">${d.class}</div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Reference only</span>
+            <span class="tag tag-danger">Non‑medical · High‑risk misuse</span>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="section">
+            <div class="section-title">Mechanism &amp; Uses</div>
+            <div class="section-body">
+              <strong>Mechanism:</strong> ${d.mechanism}<br><br>
+              <strong>Legit medical use:</strong> ${d.legit_uses}
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Routes &amp; PK</div>
+            <div class="section-body">
+              <div class="two-col-row" style="margin-bottom:6px;">
+                <div class="two-col-item">
+                  <div class="two-col-label">Primary route</div>
+                  <div class="two-col-value">${d.route_primary}</div>
+                </div>
+                <div class="two-col-item">
+                  <div class="two-col-label">Other route(s)</div>
+                  <div class="two-col-value">${d.route_other}</div>
+                </div>
+              </div>
+              <div class="two-col-row">
+                <div class="two-col-item">
+                  <div class="two-col-label">Half‑life</div>
+                  <div class="two-col-value">${d.half_life}</div>
+                </div>
+                <div class="two-col-item">
+                  <div class="two-col-label">Time to steady state</div>
+                  <div class="two-col-value">${d.time_to_steady_state}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Clinical Dosing (Human)</div>
+            <div class="section-body">
+              <strong>Typical therapeutic band:</strong> ${d.clinical_dose_typical}<br><br>
+              <strong>Labeled / extended range:</strong> ${d.clinical_dose_extended}<br><br>
+              <strong>Usual duration in legit use:</strong> ${d.clinical_duration}
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Community / Anecdotal Dosing</div>
+            <div class="section-body">
+              <strong>Common band (non‑medical):</strong> ${d.community_dose_common}<br><br>
+              <strong>Full reported range:</strong> ${d.community_dose_full_range}<br><br>
+              <strong>Typical lengths:</strong> ${d.community_length_common}
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Side‑effects</div>
+            <div class="section-body">
+              <strong>Common / dose‑related:</strong> ${d.side_effects_common}
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Serious Risks &amp; Monitoring</div>
+            <div class="section-body">
+              <strong>Serious / high‑dose risks:</strong> ${d.side_effects_serious}<br><br>
+              <strong>Typical clinical monitoring:</strong> ${d.monitoring}
+            </div>
+          </div>
+        </div>
+
+        <div class="footnote">
+          <strong>Important:</strong> All dosing and cycle ranges here are descriptive of reported clinical and community practice and are <u>not</u> medical advice or recommendations. Non‑medical AAS/peptide use carries significant risk and may be illegal depending on jurisdiction.
+        </div>
+      `;
+      resultsCard.innerHTML = html;
+    }
+
+    function renderNotFound(query) {
+      resultsCard.innerHTML = `
+        <div class="placeholder-text">
+          No entry found for "${query}".<br>
+          Make sure the spelling matches an entry (e.g., "Testosterone Cypionate", "Deca", "NPP", "BPC‑157").
+        </div>
+      `;
+    }
+
+    function handleSearch(val) {
+      const trimmed = (val || "").trim();
+      if (!trimmed) {
+        resultsCard.innerHTML = `
+          <div class="placeholder-text">
+            No compound selected yet. Type a name above or click a pill to see an entry.
+          </div>
+        `;
+        return;
+      }
+      const compound = findCompound(trimmed);
+      if (compound) {
+        renderCompound(compound);
+      } else {
+        renderNotFound(trimmed);
+      }
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      handleSearch(e.target.value);
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        handleSearch(e.target.value);
+      }
+    });
+
+    initHintPills();
+  </script>
+</body>
+</html>
